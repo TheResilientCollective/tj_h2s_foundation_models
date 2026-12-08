@@ -1,26 +1,31 @@
 [project]
 name = "tsfm-h2s"
 version = "0.1.0"
-description = "Evaluating time-series foundation models (Timestral, TimesFM) for Tijuana River Valley H2S forecasting"
+description = "Evaluating time-series foundation models (Timestral, TimesFM, TabPFN-TS) for Tijuana River Valley H2S forecasting"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.13"
 dependencies = [
-    "marimo>=0.9",
-    "numpy",
-    "pandas>=2.2",
+    "marimo>=0.26.1",
+
+    "numpy>=2.5.5",
+    "pandas>=2.3,<2.4",
+    "tabpfn-extensions[bayesian-optimization]>=0.6.3; sys_platform != 'emscripten'",
+    "tabpfn-time-series>=1.4.0; sys_platform != 'emscripten'",
+    "timesfm[torch]>=3.0.2; sys_platform != 'emscripten'",
+    "timestral; sys_platform != 'emscripten'",
+    "torch>=2.15.0; sys_platform != 'emscripten'",
     "pyarrow",
     "requests",
     "scipy",
     "matplotlib",
     "tqdm",
     # the models under test; torch is unpinned so a CUDA image's torch is kept.
-    # The emscripten marker leaves them out of the wheel that marimo.app
+    # The emscripten markers leave them out of the wheel that marimo.app
     # installs in the browser (see notebooks/README.md); pip/uv elsewhere
     # install them as before.
-    "torch>=2.4; sys_platform != 'emscripten'",
-    "timestral @ git+https://github.com/mistralai/timestral.git ; sys_platform != 'emscripten'",
-    "timesfm[torch] @ git+https://github.com/google-research/timesfm.git ; sys_platform != 'emscripten'",
-]
+   ]
+[tool.uv.sources]
+timestral = { git = "https://github.com/mistralai/timestral.git" }
 
 [project.optional-dependencies]
 nrp = ["boto3"]  # results upload/fetch for the NRP GPU job

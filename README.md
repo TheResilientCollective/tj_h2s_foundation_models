@@ -2,8 +2,8 @@
 
 Can time-series **foundation models** forecast hydrogen sulfide (H2S) in the
 Tijuana River Valley? This repo backtests
-[Mistral Timestral](https://github.com/mistralai/timestral) and
-[Google TimesFM 3.0](https://github.com/google-research/timesfm), zero-shot,
+[Mistral Timestral](https://github.com/mistralai/timestral),
+[Google TimesFM 3.0](https://github.com/google-research/timesfm), and TabPFN-TS, zero-shot,
 against simple baselines and the production per-station XGBoost models from
 [`tj_h2s_prediction`](https://github.com/TheResilientCollective/tj_h2s_prediction),
 on the **same forecast origins** and with the **same hazard rubric**.
@@ -20,7 +20,7 @@ src/tsfm_h2s/
   metrics.py                     P(>k) from quantiles, asymmetric rubric, recall/FAR/AUC/Brier, bootstrap
   compare.py                     load results/*.parquet, paired alignment
   plots.py                       fan charts, skill-by-lead, reliability
-  models/                        baselines + Timestral + TimesFM adapters (one interface)
+  models/                        baselines + Timestral + TimesFM + TabPFN-TS adapters
 scripts/run_backtest.py          CLI: one model/config -> results/<tag>.parquet
 notebooks/                       marimo notebooks (plain .py, git-friendly)
   00_data_tour.py                coverage, heavy tail, diurnal cycle, seasonality
@@ -34,8 +34,9 @@ tests/                           leakage guard, baselines, P(>k), rubric parity
 
 ## Quickstart
 
+
 ```bash
-uv sync          # includes Timestral + TimesFM; CPU torch is fine for 5M/28M
+uv sync          # includes Timestral, TimesFM and TabPFN-TS
 uv run pytest
 
 # notebooks
@@ -45,6 +46,7 @@ uv run marimo edit notebooks/00_data_tour.py
 uv run python scripts/run_backtest.py --model climatology
 uv run python scripts/run_backtest.py --model timestral-5M --mode covariates --weather forecast
 uv run python scripts/run_backtest.py --model timesfm --mode covariates --device cuda
+uv run python scripts/run_backtest.py --model tabfm-ts --mode covariates --weather forecast
 uv run python scripts/run_backtest.py --model timestral-28M --origins extended --start 2025-10-01
 ```
 
@@ -56,6 +58,21 @@ Heavy configurations (Timestral-123M/209M, TimesFM full backtests, 8k contexts)
 run in Colab: open `colab/run_backtest_colab.ipynb`, choose a GPU runtime, and
 add a `GH_TOKEN` secret. Copy the parquet files from Drive into `results/`
 locally to include them in the leaderboard.
+
+## TabPFN-TS
+
+The `tabfm-ts` adapter uses local inference with TabPFN's pinned v3.5 regressor
+checkpoint. The first run downloads the checkpoint into TabPFN's cache, so it
+requires network access; subsequent runs can use the cached checkpoint. Direct
+adapter calls without timestamps use a synthetic UTC hourly calendar, while
+backtests pass the actual UTC context and forecast timestamps.
+
+TabPFN-TS handles each target series independently. A multivariate backtest
+packages stations together for the harness but does not model cross-station
+interactions. In covariate modes, past-only inputs (such as flow) are made
+available over the forecast horizon by repeating their last context value.
+This is a leakage-safe persistence approximation, not a future observation or
+a forecast of those covariates.
 
 ## Data
 

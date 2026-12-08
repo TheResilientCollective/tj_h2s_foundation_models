@@ -6,10 +6,10 @@ notebook carries a [PEP 723](https://peps.python.org/pep-0723/) header that
 lists its dependencies, including the `tsfm_h2s` wheel committed under
 `wheels/` (fetched from raw.githubusercontent.com, which allows cross-origin
 requests; GitHub release assets do not); marimo.app installs them on load.
-Torch, Timestral and TimesFM are excluded from the wheel under Pyodide
-(environment markers in `pyproject.toml`), so the data tour, baselines and
-leaderboard notebooks can run online, while the Timestral and TimesFM
-notebooks are read-only there. Cells that need the local `data/` cache or
+Torch, Timestral, TimesFM and TabPFN-TS are excluded from the wheel under
+Pyodide (environment markers in `pyproject.toml`), so the data tour, baselines
+and leaderboard notebooks can run online, while model notebooks are read-only
+there. Cells that need the local `data/` cache or
 `results/*.parquet` still need a local run.
 
 After changing `src/tsfm_h2s`, rebuild the wheel and commit it, bumping the
@@ -25,7 +25,8 @@ uv build --wheel && cp dist/tsfm_h2s-*.whl wheels/
 | [`01_baselines.py`](01_baselines.py) | Baselines and the production XGBoost reference every foundation model has to beat | [![Open in marimo](https://marimo.io/shield.svg)](https://marimo.app/github.com/TheResilientCollective/tj_h2s_foundation_models/blob/main/notebooks/01_baselines.py) |
 | [`02_timestral.py`](02_timestral.py) | Mistral Timestral, zero-shot | [![Open in marimo](https://marimo.io/shield.svg)](https://marimo.app/github.com/TheResilientCollective/tj_h2s_foundation_models/blob/main/notebooks/02_timestral.py) |
 | [`03_timesfm.py`](03_timesfm.py) | Google TimesFM 3.0, zero-shot | [![Open in marimo](https://marimo.io/shield.svg)](https://marimo.app/github.com/TheResilientCollective/tj_h2s_foundation_models/blob/main/notebooks/03_timesfm.py) |
-| [`04_leaderboard.py`](04_leaderboard.py) | Paired leaderboard over `results/*.parquet`: do the foundation models clear the bar? | [![Open in marimo](https://marimo.io/shield.svg)](https://marimo.app/github.com/TheResilientCollective/tj_h2s_foundation_models/blob/main/notebooks/04_leaderboard.py) |
+| [`04_tabfm_ts.py`](04_tabfm_ts.py) | TabPFN-TS, zero-shot (local inference; first run downloads its checkpoint) | [![Open in marimo](https://marimo.io/shield.svg)](https://marimo.app/github.com/TheResilientCollective/tj_h2s_foundation_models/blob/main/notebooks/04_tabfm_ts.py) |
+| [`05_leaderboard.py`](05_leaderboard.py) | Paired leaderboard over `results/*.parquet`: do the foundation models clear the bar? | [![Open in marimo](https://marimo.io/shield.svg)](https://marimo.app/github.com/TheResilientCollective/tj_h2s_foundation_models/blob/main/notebooks/05_leaderboard.py) |
 
 ## Running locally
 

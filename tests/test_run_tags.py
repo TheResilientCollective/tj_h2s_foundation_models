@@ -34,6 +34,8 @@ def test_existing_result_names_are_unchanged():
     assert tag("--model timestral-5M --seed-lag 6") == "timestral_5M__univariate__ctx2048__log1p__lag6__production"
     assert tag("--model timesfm --mode covariates --weather forecast") == (
         "timesfm_3.0__covariates__wxforecast__ctx2048__log1p__lag0__production")
+    assert tag("--model tabfm-ts --mode covariates --weather forecast") == (
+        "tabfm_ts__covariates__wxforecast__ctx2048__log1p__lag0__production")
 
 
 def test_smoke_tests_and_windows_never_share_a_name():

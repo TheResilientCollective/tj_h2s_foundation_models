@@ -85,6 +85,15 @@ def _slice(frame: pd.DataFrame, cols: list[str], start: int, stop: int) -> np.nd
     return out
 
 
+def _context_times(index: pd.DatetimeIndex, start: int, stop: int) -> pd.DatetimeIndex:
+    """Return context timestamps, extrapolating hourly timestamps for left padding."""
+    if start >= 0:
+        return index[start:stop]
+    pad = -start
+    leading = pd.date_range(end=index[0] - pd.Timedelta(hours=1), periods=pad, freq="h")
+    return leading.append(index[:stop])
+
+
 def _forecast_horizon(known: np.ndarray, cfg: BacktestConfig, fc: pd.DataFrame, horizon_times: pd.DatetimeIndex) -> np.ndarray:
     """Replace the horizon part of the known-covariate block with what was knowable at the origin."""
     known = known.copy()
@@ -118,6 +127,7 @@ def run_backtest(
     multivariate = cfg.mode.startswith("multivariate")
     with_cov = cfg.mode in ("covariates", "multivariate_covariates")
     use_fc = with_cov and cfg.weather == "forecast"
+    timestamp_aware = getattr(model, "supports_timestamps", False)
     if use_fc and weather_forecast is None:
         raise ValueError("cfg.weather='forecast' needs weather_forecast=data.forecast_weather_for_origins(origins)")
     by_issue, issued = weather_forecast if use_fc else ({}, None)
@@ -141,6 +151,9 @@ def run_backtest(
             target = np.stack([_slice(panel[s], [TARGET], ctx_start, ctx_end)[0] for s in stations])
             item = {"origin": origin, "stations": stations, "pos": pos,
                     "target": _forward(target, cfg.transform)}
+            if timestamp_aware:
+                item["context_times"] = _context_times(index, ctx_start, ctx_end)
+                item["horizon_times"] = index[ctx_end : ctx_end + pred_len]
             if with_cov:
                 item["past"] = _slice(cov_frame, cfg.past_covariates, ctx_start, ctx_end)
                 item["known"] = _slice(cov_frame, cfg.known_covariates, ctx_start, ctx_end + pred_len)
@@ -165,7 +178,11 @@ def run_backtest(
         target = np.stack([it["target"] for it in chunk])
         past = np.stack([it["past"] for it in chunk]) if with_cov else None
         known = np.stack([it["known"] for it in chunk]) if with_cov else None
-        q = model.predict(target, pred_len, past_covariates=past, known_covariates=known)
+        predict_kwargs = {"past_covariates": past, "known_covariates": known}
+        if timestamp_aware:
+            predict_kwargs["context_times"] = [it["context_times"] for it in chunk]
+            predict_kwargs["horizon_times"] = [it["horizon_times"] for it in chunk]
+        q = model.predict(target, pred_len, **predict_kwargs)
         q = _inverse(np.asarray(q, dtype=np.float64), cfg.transform)[:, :, cfg.seed_lag_hours:, :]
         for it, qi in zip(chunk, q):
             for v, station in enumerate(it["stations"]):

@@ -15,7 +15,7 @@
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.1"
 app = marimo.App(width="full")
 
 
@@ -33,17 +33,21 @@ def _():
 @app.cell
 def _(mo):
     mo.md("""
-    # 04 · Leaderboard: do the foundation models clear the bar?
+    # 05 · Leaderboard: do the foundation models clear the bar?
 
     Reads every `results/*.parquet` written by `scripts/run_backtest.py`
     (locally or downloaded from Colab) and scores them **paired**: only
     (origin, station, lead) cells that every selected model forecast.
 
+    TabPFN-TS runs appear as `tabfm_ts` (with mode/context suffixes) in the
+    model selector once their result files are present. Create one locally
+    with `uv run python scripts/run_backtest.py --model tabfm-ts --mode covariates --weather forecast`;
+    the first run downloads and caches the model checkpoint.
+
     Go / no-go criteria (PLAN §7), on production origins vs `xgboost_lean`:
     recall@10 at leads 1–6 with ≤ +2 pp FAR · ≥10% lower mean rubric cost
     (95% CI excludes 0) · or better Brier when ensembled.
     """)
-    return
 
 
 @app.cell
@@ -80,7 +84,6 @@ def _(metrics, mo, paired_runs):
     mo.vstack([mo.md("## By product"),
                mo.ui.table(leaderboard[[c for c in _cols if c in leaderboard]].round(3)
                            .sort_values(["product", "mean_cost"]), selection=None)])
-    return
 
 
 @app.cell
@@ -91,7 +94,6 @@ def _(metrics, paired_runs, plots, plt):
         plots.skill_by_lead(by_lead, _m, ax=_ax)
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell
@@ -102,7 +104,6 @@ def _(paired_runs, plots, plt):
         _ax.set_title(f"P(>{_k} ppb) reliability")
     _fig.tight_layout()
     _fig
-    return
 
 
 @app.cell
@@ -128,7 +129,6 @@ def _(baseline, metrics, mo, paired_runs, pd):
                           "verdict": "better" if _hi < 0 else ("worse" if _lo > 0 else "n.s.")})
     mo.vstack([mo.md(f"## Paired run-level bootstrap of rubric cost vs `{baseline.value}` (negative = better)"),
                mo.ui.table(pd.DataFrame(_rows).round(4), selection=None)])
-    return
 
 
 @app.cell
@@ -149,7 +149,6 @@ def _(data, event, mo, paired_runs, plots):
     mo.stop(event.value is None)
     _panel = data.to_panel(data.load_obs())
     plots.fan_chart(paired_runs, _panel, *event.value).figure
-    return
 
 
 if __name__ == "__main__":
