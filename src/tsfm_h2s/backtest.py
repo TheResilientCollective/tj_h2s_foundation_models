@@ -8,6 +8,7 @@ where ``origin = floor(run_ts)``; the last usable observation is
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Literal, Protocol
 
 import numpy as np
@@ -20,6 +21,7 @@ from .data import (
     PAST_ONLY_COVARIATES,
     STATIONS,
     TARGET,
+    atomic_write,
 )
 from .metrics import add_exceedance_probs, product_of
 
@@ -116,12 +118,17 @@ def run_backtest(
     cfg: BacktestConfig,
     progress: bool = True,
     weather_forecast: tuple | None = None,
+    checkpoint_dir: Path | None = None,
 ) -> pd.DataFrame:
     """Forecast every origin x station and return long rows joined to the measured H2S.
 
     ``weather_forecast`` is ``data.forecast_weather_for_origins(origins)``; required
     when ``cfg.weather == "forecast"`` with a covariate mode. Origins without a
     usable archived forecast are skipped.
+
+    With ``checkpoint_dir`` each batch's raw model output is saved to disk as it
+    finishes, and a rerun reloads finished batches instead of predicting them again.
+    The directory must be specific to this model/config/batch size.
     """
     index = next(iter(panel.values())).index
     multivariate = cfg.mode.startswith("multivariate")
@@ -167,22 +174,25 @@ def run_backtest(
 
     rows = []
     batches = range(0, len(items), cfg.batch_size)
+    if checkpoint_dir is not None:
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        done = sum((checkpoint_dir / f"{b:08d}.npy").exists() for b in batches)
+        print(f"{model.name}: {done}/{len(batches)} batches already cached in {checkpoint_dir}", flush=True)
     if progress:
         try:
             from tqdm.auto import tqdm
-            batches = tqdm(batches, desc=model.name)
+            batches = tqdm(batches, desc=model.name, initial=done if checkpoint_dir is not None else 0, total=len(batches))
         except ImportError:
             pass
     for b in batches:
         chunk = items[b : b + cfg.batch_size]
-        target = np.stack([it["target"] for it in chunk])
-        past = np.stack([it["past"] for it in chunk]) if with_cov else None
-        known = np.stack([it["known"] for it in chunk]) if with_cov else None
-        predict_kwargs = {"past_covariates": past, "known_covariates": known}
-        if timestamp_aware:
-            predict_kwargs["context_times"] = [it["context_times"] for it in chunk]
-            predict_kwargs["horizon_times"] = [it["horizon_times"] for it in chunk]
-        q = model.predict(target, pred_len, **predict_kwargs)
+        cache = checkpoint_dir / f"{b:08d}.npy" if checkpoint_dir is not None else None
+        if cache is not None and cache.exists():
+            q = np.load(cache)
+        else:
+            q = _predict_chunk(model, chunk, pred_len, with_cov, timestamp_aware)
+            if cache is not None:
+                atomic_write(cache, lambda tmp: _save_npy(tmp, q))
         q = _inverse(np.asarray(q, dtype=np.float64), cfg.transform)[:, :, cfg.seed_lag_hours:, :]
         for it, qi in zip(chunk, q):
             for v, station in enumerate(it["stations"]):
@@ -206,6 +216,22 @@ def run_backtest(
     out["seed_lag_hours"] = cfg.seed_lag_hours
     out["weather"] = cfg.weather if with_cov else "none"
     return add_exceedance_probs(out, levels)
+
+
+def _save_npy(path: Path, arr: np.ndarray) -> None:
+    with open(path, "wb") as f:  # np.save(path) would append .npy to the temp name
+        np.save(f, arr)
+
+
+def _predict_chunk(model, chunk, pred_len, with_cov, timestamp_aware) -> np.ndarray:
+    target = np.stack([it["target"] for it in chunk])
+    past = np.stack([it["past"] for it in chunk]) if with_cov else None
+    known = np.stack([it["known"] for it in chunk]) if with_cov else None
+    kwargs = {"past_covariates": past, "known_covariates": known}
+    if timestamp_aware:
+        kwargs["context_times"] = [it["context_times"] for it in chunk]
+        kwargs["horizon_times"] = [it["horizon_times"] for it in chunk]
+    return np.asarray(model.predict(target, pred_len, **kwargs))
 
 
 def _median(q: np.ndarray, levels: list[float]) -> np.ndarray:

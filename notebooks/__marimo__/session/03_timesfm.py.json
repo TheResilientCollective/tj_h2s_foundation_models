@@ -1,0 +1,133 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.25.2",
+    "script_metadata_hash": "42d7caa81b30cca3a68bb6aa048f2b49"
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "7f30601f75af9b6bb6c609bc379d57ba",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "959dc60126314e38633be5598078561f",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"03-timesfm-30-zero-shot\">03 \u00b7 TimesFM 3.0, zero-shot</h1>\n<span class=\"paragraph\"><a href=\"https://github.com/google-research/timesfm\" rel=\"noopener noreferrer\" target=\"_blank\">Google TimesFM 3.0</a>:\ndecoder-only, native multivariate + covariates, context up to 15 360 h,\n<strong>9 deciles (0.1\u20130.9)</strong>, so P(&gt;30 ppb) depends on the exponential tail\nextrapolation in <code>metrics.prob_exceed</code>. Interpret <code>auc30</code> and <code>brier30</code>\nwith that in mind.</span>\n<blockquote>\n<span class=\"paragraph\"><strong>License:</strong> TimesFM 3.0 self-hosted weights are <em>non-commercial,\nnon-production</em>. Fine for this study; a production path would be\nBigQuery ML or the Apache-2.0 TimesFM 2.5 weights (PLAN \u00a78).</span>\n</blockquote>\n<span class=\"paragraph\">CPU works for small slices (~1 s per batch). Use\n<code>colab/run_backtest_colab.ipynb</code> on a GPU for full backtests.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "4ceb5f7827591875b33d0c2251802663",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "f603a2c983825c305cb92a33a19b0f2b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><div style='display: flex;flex: 1;flex-direction: row;justify-content: space-between;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-ui-element object-id='bkHC-0' random-id='31293fa5-43cc-14f6-8bad-3fdbddc4bc58'><marimo-dropdown data-initial-value='[&quot;covariates&quot;]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003emode&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-options='[&quot;univariate&quot;,&quot;covariates&quot;,&quot;multivariate&quot;,&quot;multivariate_covariates&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false' data-disabled='false'></marimo-dropdown></marimo-ui-element><marimo-ui-element object-id='bkHC-1' random-id='007f6101-ab08-1cb8-ceca-e168c13565f6'><marimo-dropdown data-initial-value='[&quot;2048&quot;]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003econtext (h)&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-options='[&quot;512&quot;,&quot;2048&quot;,&quot;8192&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false' data-disabled='false'></marimo-dropdown></marimo-ui-element><marimo-ui-element object-id='bkHC-2' random-id='04a3e2a8-61d3-386c-19f3-4346dd19fe77'><marimo-dropdown data-initial-value='[&quot;log1p&quot;]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003etarget transform&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-options='[&quot;log1p&quot;,&quot;none&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false' data-disabled='false'></marimo-dropdown></marimo-ui-element></div><div style='display: flex;flex: 1;flex-direction: row;justify-content: space-between;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-ui-element object-id='bkHC-3' random-id='9b2470ff-48a5-e038-8e73-e9eff3650bee'><marimo-slider data-initial-value='60' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eproduction origins (latest N)&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-start='20' data-stop='711' data-step='20' data-steps='[]' data-debounce='false' data-disabled='false' data-orientation='&quot;horizontal&quot;' data-show-value='false' data-include-input='false' data-full-width='false'></marimo-slider></marimo-ui-element><marimo-ui-element object-id='bkHC-4' random-id='806464e8-f489-01aa-2ea5-b1af2b03b63b'><marimo-dropdown data-initial-value='[&quot;cpu&quot;]' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003edevice&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-options='[&quot;cpu&quot;,&quot;cuda&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false' data-disabled='false'></marimo-dropdown></marimo-ui-element><marimo-ui-element object-id='bkHC-5' random-id='f6e8bbb8-d327-4f4c-aa55-15c9101147e1'><marimo-button data-initial-value='0' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eRun slice&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-kind='&quot;neutral&quot;' data-disabled='false' data-full-width='false'></marimo-button></marimo-ui-element></div></div>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "bff9d7bb8d169ed72b5fe9331947ed82",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "PKri",
+      "code_hash": "54e39df049b09e41ec9c06e79b853260",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">Choose a configuration and press <strong>Run slice</strong>.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "316ebb22d0031bce07ce2dbcddcdf39c",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
+          "traceback": []
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "e6226a138332b1792d1c8ae97fd427ca",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
+          "traceback": []
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "73a09fddb2c842b76273b98e4a97b057",
+      "outputs": [
+        {
+          "type": "error",
+          "ename": "ancestor-stopped",
+          "evalue": "This cell wasn't run because an ancestor was stopped with `mo.stop`: ",
+          "traceback": []
+        }
+      ],
+      "console": []
+    }
+  ]
+}

@@ -10,6 +10,7 @@ dependencies = [
     "numpy>=2.5.5",
     "pandas>=2.3,<2.4",
     "tabpfn-extensions[bayesian-optimization]>=0.6.3; sys_platform != 'emscripten'",
+    "tabpfn-client>=0.11.4",
     "tabpfn-time-series>=1.4.0; sys_platform != 'emscripten'",
     "timesfm[torch]>=3.0.2; sys_platform != 'emscripten'",
     "timestral; sys_platform != 'emscripten'",
