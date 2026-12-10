@@ -10,6 +10,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import shutil
 from pathlib import Path
 
 import pandas as pd
@@ -82,10 +83,14 @@ def main() -> None:
     weather_forecast = None
     if args.weather == "forecast" and "covariates" in args.mode:
         weather_forecast = data.forecast_weather_for_origins(origins)
-    out = backtest.run_backtest(model, panel, origins, cfg, weather_forecast=weather_forecast)
+    # raw batch outputs live on disk, so a crash/restart resumes where it stopped
+    checkpoints = RESULTS / ".checkpoints" / f"{path.stem}__bs{args.batch_size}"
+    out = backtest.run_backtest(model, panel, origins, cfg, weather_forecast=weather_forecast,
+                                checkpoint_dir=checkpoints)
 
     RESULTS.mkdir(exist_ok=True)
     data.atomic_write(path, lambda tmp: out.to_parquet(tmp, index=False))
+    shutil.rmtree(checkpoints, ignore_errors=True)
     print(f"wrote {len(out):,} rows -> {path}")
 
 

@@ -47,6 +47,7 @@ uv run python scripts/run_backtest.py --model climatology
 uv run python scripts/run_backtest.py --model timestral-5M --mode covariates --weather forecast
 uv run python scripts/run_backtest.py --model timesfm --mode covariates --device cuda
 uv run python scripts/run_backtest.py --model tabfm-ts --mode covariates --weather forecast
+uv run python scripts/run_backtest.py --model thinking-ts --mode covariates --weather forecast  # API, needs TABPFN_TOKEN
 uv run python scripts/run_backtest.py --model timestral-28M --origins extended --start 2025-10-01
 ```
 

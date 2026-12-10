@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 
 [[package]]
@@ -3173,6 +3173,7 @@ dependencies = [
     { name = "pyarrow" },
     { name = "requests" },
     { name = "scipy" },
+    { name = "tabpfn-client" },
     { name = "tabpfn-extensions", extra = ["bayesian-optimization"], marker = "sys_platform != 'emscripten'" },
     { name = "tabpfn-time-series", marker = "sys_platform != 'emscripten'" },
     { name = "timesfm", extra = ["torch"], marker = "sys_platform != 'emscripten'" },
@@ -3202,6 +3203,7 @@ requires-dist = [
     { name = "pyarrow" },
     { name = "requests" },
     { name = "scipy" },
+    { name = "tabpfn-client", specifier = ">=0.11.4" },
     { name = "tabpfn-extensions", extras = ["bayesian-optimization"], marker = "sys_platform != 'emscripten'", specifier = ">=0.6.3" },
     { name = "tabpfn-time-series", marker = "sys_platform != 'emscripten'", specifier = ">=1.4.0" },
     { name = "timesfm", extras = ["torch"], marker = "sys_platform != 'emscripten'", specifier = ">=3.0.2" },

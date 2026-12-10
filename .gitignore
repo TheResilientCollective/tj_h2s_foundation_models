@@ -2,8 +2,15 @@
 __pycache__/
 *.pyc
 data/
-results/*.parquet
+!results/*.parquet
 !results/.gitkeep
-__marimo__/
+**/__marimo__/*
+!**/__marimo__/session/
+**/__marimo__/session/*
+!/notebooks/__marimo__/session/*.py.json
+.env
+.env.*
 .ipynb_checkpoints/
 dist/
+/.env
+results/.checkpoints/
