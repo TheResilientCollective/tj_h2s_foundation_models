@@ -89,7 +89,7 @@ def _(metrics, mo, paired_runs):
 @app.cell
 def _(metrics, paired_runs, plots, plt):
     by_lead = metrics.summarize(paired_runs, by=["label", "lead_hour"])
-    _fig, _axes = plt.subplots(2, 3, figsize=(16, 7))
+    _fig, _axes = plt.subplots(6, 1, figsize=(16, 24))
     for _ax, _m in zip(_axes.flat, ["mae_log", "spearman", "mean_cost", "auc10", "brier10", "auc30"]):
         plots.skill_by_lead(by_lead, _m, ax=_ax)
     _fig.tight_layout()
@@ -98,7 +98,7 @@ def _(metrics, paired_runs, plots, plt):
 
 @app.cell
 def _(paired_runs, plots, plt):
-    _fig, _axes = plt.subplots(1, 3, figsize=(15, 4.5))
+    _fig, _axes = plt.subplots(3, 1, figsize=(15, 15))
     for _ax, _k in zip(_axes, (5, 10, 30)):
         plots.reliability(paired_runs, k=_k, ax=_ax)
         _ax.set_title(f"P(>{_k} ppb) reliability")
